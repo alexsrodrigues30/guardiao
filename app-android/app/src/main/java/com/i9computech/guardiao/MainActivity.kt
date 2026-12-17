@@ -1,0 +1,338 @@
+package com.i9computech.guardiao
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.GridView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextClock
+import android.widget.TextView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.Executors
+
+/** Tela inicial da criança: mostra só os apps liberados. */
+class MainActivity : Activity() {
+    private class Item(val app: AppInfo, val sub: String?, val timeUp: Boolean)
+
+    private val items = ArrayList<Item>()
+    private val bg = Executors.newSingleThreadExecutor()
+    private val ui = Handler(Looper.getMainLooper())
+    private lateinit var grid: GridView
+    private lateinit var adapter: AppsAdapter
+    private lateinit var content: LinearLayout
+    private lateinit var lockView: LinearLayout
+    private lateinit var banner: TextView
+    private lateinit var nameView: TextView
+    private lateinit var dateView: TextView
+    private var resumed = false
+
+    private val ticker = object : Runnable {
+        override fun run() {
+            if (resumed) { refresh(); ui.postDelayed(this, 15_000) }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = 0xFF1E1B4B.toInt()
+        buildUi()
+        GuardService.start(this)
+    }
+
+    private fun buildUi() {
+        val root = FrameLayout(this)
+        root.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF4338CA.toInt(), 0xFF1E1B4B.toInt())
+        )
+
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(36), dp(12), dp(12))
+        }
+        val clock = TextClock(this).apply {
+            format24Hour = "HH:mm"; format12Hour = "HH:mm"
+            textSize = 52f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        }
+        dateView = TextView(this).apply { textSize = 15f; setTextColor(0xCCFFFFFF.toInt()); gravity = Gravity.CENTER }
+        nameView = TextView(this).apply { textSize = 13f; setTextColor(0x99FFFFFF.toInt()); gravity = Gravity.CENTER }
+        banner = TextView(this).apply {
+            textSize = 13f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            background = Ui.rounded(0x33FFFFFF, dp(10).toFloat())
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            visibility = View.GONE
+        }
+        content.addView(clock)
+        content.addView(dateView)
+        content.addView(nameView)
+        content.addView(banner, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+
+        adapter = AppsAdapter()
+        grid = GridView(this).apply {
+            numColumns = GridView.AUTO_FIT
+            columnWidth = dp(84)
+            verticalSpacing = dp(14)
+            stretchMode = GridView.STRETCH_COLUMN_WIDTH
+            this.adapter = this@MainActivity.adapter
+            setOnItemClickListener { _, _, pos, _ -> onAppClick(items[pos]) }
+            setPadding(0, dp(18), 0, dp(8))
+            clipToPadding = false
+        }
+        content.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        bar.addView(pill("🙋  Pedir app") { requestDialog() }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(6) })
+        bar.addView(pill("🔒  Responsável") { openParent() }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(6) })
+        content.addView(bar, LinearLayout.LayoutParams(-1, -2))
+
+        val call = pill("📞  Ligar") { startActivity(Intent(this, ContactsActivity::class.java)) }
+        call.background = Ui.rounded(0x3334D399, dp(24).toFloat())
+        content.addView(call, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+
+        val sos = pill("🆘  Preciso de ajuda") { sosDialog() }
+        sos.background = Ui.rounded(0x33F87171, dp(24).toFloat())
+        content.addView(sos, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+
+        lockView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(0xF01E1B4B.toInt())
+            isClickable = true
+            visibility = View.GONE
+            addView(TextView(this@MainActivity).apply { text = "🔒"; textSize = 64f; gravity = Gravity.CENTER })
+            addView(TextView(this@MainActivity).apply {
+                text = "Aparelho bloqueado\npelo responsável"; textSize = 22f
+                setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            })
+            addView(pill("Responsável") { openParent() }, LinearLayout.LayoutParams(dp(200), -2).apply { topMargin = dp(32) })
+        }
+        root.addView(lockView, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+    }
+
+    private fun pill(s: String, onClick: () -> Unit) = TextView(this).apply {
+        text = s; textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        background = Ui.rounded(0x33FFFFFF, dp(24).toFloat())
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+        setOnClickListener { onClick() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        val p = Prefs(this)
+        if (!p.hasPin && !p.paired) {
+            // Primeira vez: configurar
+            startActivity(Intent(this, ParentActivity::class.java).putExtra("setup", true))
+            return
+        }
+        ui.removeCallbacks(ticker)
+        ui.post(ticker)
+    }
+
+    override fun onPause() {
+        resumed = false
+        ui.removeCallbacks(ticker)
+        super.onPause()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Launcher: o botão voltar não faz nada.
+    }
+
+    private fun refresh() {
+        bg.execute {
+            val p = Prefs(this)
+            val st = try { Enforcer.runCycle(this) } catch (e: Exception) { null }
+            val rules = p.rules()
+            val prot = Enforcer.protectedPackages(this)
+            val list = ArrayList<Item>()
+            for (a in Apps.launchable(this)) {
+                val r = rules[a.pkg]
+                val visible = p.parentActive || a.pkg in prot || r?.allowed == true ||
+                    (a.pkg == Apps.PLAY_STORE && p.installOpen)
+                if (!visible) continue
+                val timeUp = st?.timeUp?.contains(a.pkg) == true && !p.parentActive
+                val rem = st?.remainingSec?.get(a.pkg)
+                val sub = when {
+                    timeUp -> "tempo esgotado"
+                    rem != null -> "resta ${Ui.fmtMin(rem)}"
+                    else -> null
+                }
+                list.add(Item(a, sub, timeUp))
+            }
+            val bannerTxt = when {
+                p.parentActive -> "Modo responsável ativo — todos os apps liberados"
+                p.installOpen -> "Play Store liberada até " + SimpleDateFormat("HH:mm", Locale.US).format(Date(p.installUntil * 1000))
+                else -> null
+            }
+            ui.post {
+                items.clear(); items.addAll(list); adapter.notifyDataSetChanged()
+                lockView.visibility = if (p.locked && !p.parentActive) View.VISIBLE else View.GONE
+                banner.text = bannerTxt ?: ""
+                banner.visibility = if (bannerTxt != null) View.VISIBLE else View.GONE
+                nameView.text = p.deviceName
+                dateView.text = SimpleDateFormat("EEEE, d 'de' MMMM", Locale("pt", "BR")).format(Date())
+                    .replaceFirstChar { it.uppercase() }
+            }
+        }
+    }
+
+    private fun onAppClick(it: Item) {
+        if (it.timeUp) {
+            AlertDialog.Builder(this)
+                .setTitle("Acabou o tempo de ${it.app.label} hoje")
+                .setMessage("Quer pedir mais tempo para o responsável?")
+                .setPositiveButton("Pedir mais tempo") { _, _ ->
+                    Prefs(this).addRequest("time", it.app.pkg, it.app.label, "")
+                    GuardService.syncNow(this)
+                    Ui.toast(this, "Pedido enviado!")
+                }
+                .setNegativeButton("Agora não", null)
+                .show()
+            return
+        }
+        if (!Apps.launch(this, it.app.pkg)) Ui.toast(this, "Não foi possível abrir")
+    }
+
+    private fun sosDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Enviar SOS?")
+            .setMessage("O responsável recebe um aviso na hora, com a sua localização.")
+            .setPositiveButton("Enviar SOS") { _, _ ->
+                val p = Prefs(this)
+                // envia já com a última localização; e tenta uma posição nova
+                val l = Locator.lastKnown(this)
+                p.queueEvent("sos", null, "SOS", l?.latitude ?: 0.0, l?.longitude ?: 0.0)
+                GuardService.syncNow(this)
+                // pega uma posição fresca e manda de novo (atualiza o mapa do responsável)
+                Locator.collect(this, fresh = true) { GuardService.syncNow(this) }
+                Ui.toast(this, "SOS enviado! Logo o responsável vê onde você está.")
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun openParent() {
+        Auth.ask(this) {
+            Prefs(this).parentUntil = System.currentTimeMillis() + 10 * 60_000L
+            startActivity(Intent(this, ParentActivity::class.java))
+        }
+    }
+
+    // ---------- Pedidos da criança ----------
+    private fun requestDialog() {
+        val opts = arrayOf("Liberar um app que já está no aparelho", "Instalar um app novo", "Ver meus pedidos")
+        AlertDialog.Builder(this)
+            .setTitle("O que você quer pedir?")
+            .setItems(opts) { _, w ->
+                when (w) {
+                    0 -> pickHiddenApp()
+                    1 -> askInstall()
+                    2 -> showRequests()
+                }
+            }
+            .show()
+    }
+
+    private fun pickHiddenApp() {
+        val rules = Prefs(this).rules()
+        val prot = Enforcer.protectedPackages(this)
+        val hidden = Apps.launchable(this, withIcons = false)
+            .filter { rules[it.pkg]?.allowed != true && it.pkg !in prot && it.pkg != Apps.PLAY_STORE }
+        if (hidden.isEmpty()) { Ui.toast(this, "Não há outros apps no aparelho."); return }
+        AlertDialog.Builder(this)
+            .setTitle("Qual app?")
+            .setItems(hidden.map { it.label }.toTypedArray()) { _, w ->
+                val a = hidden[w]
+                Prefs(this).addRequest("unlock", a.pkg, a.label, "")
+                GuardService.syncNow(this)
+                Ui.toast(this, "Pedido enviado para o responsável!")
+            }
+            .show()
+    }
+
+    private fun askInstall() {
+        val name = EditText(this).apply { hint = "Nome do app ou jogo"; inputType = InputType.TYPE_CLASS_TEXT }
+        val note = EditText(this).apply { hint = "Por que você quer? (opcional)"; inputType = InputType.TYPE_CLASS_TEXT }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(name); addView(note) }
+        AlertDialog.Builder(this)
+            .setTitle("Pedir para instalar")
+            .setView(Ui.padded(this, box))
+            .setPositiveButton("Enviar") { _, _ ->
+                val n = name.text.toString().trim()
+                if (n.isEmpty()) return@setPositiveButton
+                Prefs(this).addRequest("install", null, n, note.text.toString().trim())
+                GuardService.syncNow(this)
+                Ui.toast(this, "Pedido enviado para o responsável!")
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun showRequests() {
+        val arr = Prefs(this).requests()
+        if (arr.length() == 0) { Ui.toast(this, "Você ainda não fez pedidos."); return }
+        val names = mapOf("unlock" to "Liberar", "install" to "Instalar", "time" to "Mais tempo")
+        val st = mapOf("pending" to "⏳ aguardando", "approved" to "✅ aprovado", "denied" to "❌ recusado")
+        val lines = (arr.length() - 1 downTo 0).map {
+            val o = arr.getJSONObject(it)
+            "${names[o.optString("type")]}: ${o.optString("l")}\n${st[o.optString("status")] ?: ""}"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Meus pedidos")
+            .setItems(lines.toTypedArray(), null)
+            .setPositiveButton("OK", null)
+            .show()
+    }
+
+    private fun dp(v: Int) = Ui.dp(this, v)
+
+    private inner class AppsAdapter : BaseAdapter() {
+        override fun getCount() = items.size
+        override fun getItem(position: Int): Any = items[position]
+        override fun getItemId(position: Int) = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val it = items[position]
+            val v = (convertView as? LinearLayout) ?: LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(ImageView(context), LinearLayout.LayoutParams(dp(56), dp(56)))
+                addView(TextView(context).apply {
+                    setTextColor(Color.WHITE); textSize = 12f; gravity = Gravity.CENTER
+                    maxLines = 2; setShadowLayer(4f, 0f, 1f, 0x88000000.toInt())
+                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+                addView(TextView(context).apply { textSize = 10f; gravity = Gravity.CENTER })
+            }
+            (v.getChildAt(0) as ImageView).apply {
+                setImageDrawable(it.app.icon)
+                alpha = if (it.timeUp) 0.35f else 1f
+            }
+            (v.getChildAt(1) as TextView).text = it.app.label
+            (v.getChildAt(2) as TextView).apply {
+                text = it.sub ?: ""
+                setTextColor(if (it.timeUp) 0xFFFCA5A5.toInt() else 0xFFFDE68A.toInt())
+                visibility = if (it.sub != null) View.VISIBLE else View.GONE
+            }
+            return v
+        }
+    }
+}

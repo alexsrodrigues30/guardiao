@@ -1,0 +1,7 @@
+app-android/.gradle/
+app-android/build/
+app-android/app/build/
+app-android/local.properties
+app-android/.idea/
+*.iml
+painel-web/config.php

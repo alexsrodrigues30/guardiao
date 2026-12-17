@@ -1,0 +1,2 @@
+# Impede baixar os APKs direto pela URL; só o app baixa, autenticado, via api/apk.php
+Require all denied

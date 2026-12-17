@@ -1,0 +1,20 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "^(config\.php|config\.sample\.php)$">
+  Require all denied
+</FilesMatch>
+
+# Permite enviar APKs grandes (alguns servidores ignoram; ajuste no php.ini se precisar)
+php_value upload_max_filesize 320M
+php_value post_max_size 330M
+php_value memory_limit 384M
+php_value max_execution_time 300
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^inc/ - [F,L]
+  RewriteRule ^storage/ - [F,L]
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
