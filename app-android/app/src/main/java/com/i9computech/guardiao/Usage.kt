@@ -40,10 +40,9 @@ object Usage {
         val start = startOfDay()
         val now = System.currentTimeMillis()
         val totals = HashMap<String, Long>()
-        val running = HashMap<String, Long>()
+        val running = HashMap<String, Long>() // pacote -> instante em que entrou em primeiro plano
         val ev = UsageEvents.Event()
         var lastFg: String? = null
-        val firstSeen = HashSet<String>()
 
         val events = try { usm.queryEvents(start, now) } catch (e: Exception) { null } ?: return Result(emptyMap(), null)
         while (events.hasNextEvent()) {
@@ -52,30 +51,36 @@ object Usage {
             @Suppress("DEPRECATION")
             when (ev.eventType) {
                 UsageEvents.Event.MOVE_TO_FOREGROUND -> {
-                    firstSeen.add(p)
+                    // só um app fica em primeiro plano por vez: fecha os outros que ficaram abertos
+                    val it = running.entries.iterator()
+                    while (it.hasNext()) {
+                        val e = it.next()
+                        if (e.key != p) { totals[e.key] = (totals[e.key] ?: 0L) + (ev.timeStamp - e.value); it.remove() }
+                    }
                     if (!running.containsKey(p)) running[p] = ev.timeStamp
                     lastFg = p
                 }
                 UsageEvents.Event.MOVE_TO_BACKGROUND -> {
-                    val s = running.remove(p) ?: if (!firstSeen.contains(p)) start else null
-                    firstSeen.add(p)
+                    val s = running.remove(p) // sem evento de abertura correspondente, NÃO conta (evita somar horas)
                     if (s != null) totals[p] = (totals[p] ?: 0L) + (ev.timeStamp - s)
                     if (lastFg == p) lastFg = null
                 }
-                16 /* SCREEN_NON_INTERACTIVE */ -> {
+                16 /* SCREEN_NON_INTERACTIVE: tela apagou */ -> {
                     for ((rp, s) in running) totals[rp] = (totals[rp] ?: 0L) + (ev.timeStamp - s)
                     running.clear()
                     lastFg = null
                 }
             }
         }
+        // fecha o que ainda estiver aberto agora (normalmente só o app atual)
         for ((rp, s) in running) totals[rp] = (totals[rp] ?: 0L) + (now - s)
 
+        val maxSec = ((now - start) / 1000).toInt().coerceAtLeast(0)
         val out = HashMap<String, Int>()
         for ((p, ms) in totals) {
             if (p == ctx.packageName) continue
             val sec = (ms / 1000).toInt()
-            if (sec > 0) out[p] = sec.coerceAtMost(86400)
+            if (sec > 0) out[p] = sec.coerceAtMost(maxSec) // nunca mais que o tempo decorrido do dia
         }
         return Result(out, lastFg)
     }
