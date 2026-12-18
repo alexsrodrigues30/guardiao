@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -111,6 +112,9 @@ class ParentActivity : Activity() {
 
     private fun statusCard() {
         val c = section("Proteção")
+        if (!Enforcer.isOwner(this)) {
+            c.addView(Ui.text(this, "Modo normal: toque em cada item para conceder. No Device Owner tudo é concedido e travado sozinho.", 12f, Ui.MUTED))
+        }
         statusRow(c, "Device Owner (bloqueio total)", Enforcer.isOwner(this), "Como?", { ownerHelp() })
         statusRow(c, "Acesso ao tempo de uso", Usage.hasPermission(this), "Ativar") {
             openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
@@ -124,7 +128,14 @@ class ParentActivity : Activity() {
         statusRow(c, "Localização", Locator.hasPermission(this), "Permitir") {
             if (Enforcer.isOwner(this)) { Locator.ensurePermission(this); build() }
             else requestPermissions(arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION), 41)
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 41)
+        }
+        // No modo normal, localização em segundo plano é um passo à parte ("Permitir o tempo todo").
+        if (!Enforcer.isOwner(this) && Locator.hasPermission(this) && Build.VERSION.SDK_INT >= 29 &&
+            checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            statusRow(c, "Localização o tempo todo (segundo plano)", false, "Ajustar") {
+                openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+            }
         }
         if (p.filterOn && p.blockedDomains.isNotEmpty()) {
             statusRow(c, "Filtro por lista de sites (VPN local)", !GuardVpn.needsConsent(this), "Autorizar") {
