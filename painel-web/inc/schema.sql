@@ -8,7 +8,23 @@ CREATE TABLE IF NOT EXISTS users (
   max_devices INT NOT NULL DEFAULT 5,
   email_alerts TINYINT(1) NOT NULL DEFAULT 1,
   weekly_report TINYINT(1) NOT NULL DEFAULT 1,
+  plan VARCHAR(20) NOT NULL DEFAULT 'free',
+  sub_status VARCHAR(20) NOT NULL DEFAULT 'none',
+  sub_until DATE NULL,
+  asaas_customer_id VARCHAR(40) NULL,
+  asaas_sub_id VARCHAR(40) NULL,
   created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS billing_log (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL,
+  event VARCHAR(40) NOT NULL,
+  payment_id VARCHAR(40) NULL,
+  value DECIMAL(10,2) NULL,
+  raw TEXT NULL,
+  created_at DATETIME NOT NULL,
+  KEY idx_bill_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS devices (
@@ -31,6 +47,7 @@ CREATE TABLE IF NOT EXISTS devices (
   daily_limit_min INT NOT NULL DEFAULT 0,
   filter_on TINYINT(1) NOT NULL DEFAULT 0,
   safe_search TINYINT(1) NOT NULL DEFAULT 0,
+  net_blocked TINYINT(1) NOT NULL DEFAULT 0,
   safe_dns VARCHAR(190) NULL,
   location_interval INT NOT NULL DEFAULT 15,
   lat DOUBLE NULL,

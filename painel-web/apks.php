@@ -3,6 +3,15 @@ require __DIR__ . '/inc/bootstrap.php';
 require __DIR__ . '/inc/layout.php';
 $me = require_login();
 
+if (!is_premium($me)) {
+    layout_top('Meus APKs', $me);
+    echo '<div class="card" style="text-align:center"><div style="font-size:40px">🔒</div><p><b>Recurso da assinatura</b></p>'
+        . '<p class="muted">Instalar apps à distância faz parte do plano pago.</p>'
+        . '<a class="btn block" href="assinatura.php">Ver planos</a></div>';
+    layout_bottom();
+    exit;
+}
+
 $maxMb = 300;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

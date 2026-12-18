@@ -37,6 +37,7 @@ function build_policy(array $dev): array {
         'location_interval' => (int)$dev['location_interval'],
         'filter_on' => (bool)$dev['filter_on'],
         'safe_search' => (bool)$dev['safe_search'],
+        'net_blocked' => (bool)$dev['net_blocked'],
         'safe_dns' => $dev['safe_dns'] ?: '',
         'blocked_domains' => $domains,
         'schedules' => $schedules,

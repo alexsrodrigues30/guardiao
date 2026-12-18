@@ -69,9 +69,9 @@
         <!-- Resultado das instalações silenciosas -->
         <receiver android:name=".InstallResultReceiver" android:exported="false" />
 
-        <!-- VPN local do filtro de sites (lista de domínios) -->
+        <!-- Trava de internet (VPN local que bloqueia o acesso) -->
         <service
-            android:name=".GuardVpn"
+            android:name=".NetBlock"
             android:exported="false"
             android:permission="android.permission.BIND_VPN_SERVICE">
             <intent-filter>

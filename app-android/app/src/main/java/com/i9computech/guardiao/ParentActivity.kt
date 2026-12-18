@@ -126,6 +126,12 @@ class ParentActivity : Activity() {
         statusRow(c, "Reforço de bloqueio (acessibilidade)", GuardAccessibility.isEnabled(this), "Ativar") {
             openSettings(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+        if (p.netBlocked) {
+            statusRow(c, "Trava de internet (autorização da VPN)", !NetBlock.needsConsent(this), "Autorizar") {
+                val prep = android.net.VpnService.prepare(this)
+                if (prep != null) startActivityForResult(prep, 42) else { GuardService.applyNow(this); build() }
+            }
+        }
         statusRow(c, "Localização", Locator.hasPermission(this), "Permitir") {
             if (Enforcer.isOwner(this)) { Locator.ensurePermission(this); build() }
             else requestPermissions(arrayOf(
@@ -142,7 +148,7 @@ class ParentActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 42 && resultCode == RESULT_OK) { GuardVpn.start(this); Ui.toast(this, "Filtro por lista ativado") }
+        if (requestCode == 42 && resultCode == RESULT_OK) { GuardService.applyNow(this); Ui.toast(this, "Trava de internet autorizada") }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

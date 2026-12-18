@@ -91,7 +91,7 @@ function require_login(): array {
         header('Location: login.php');
         exit;
     }
-    $a = q('SELECT id, name, email, role, max_devices FROM users WHERE id = ? AND active = 1', [$_SESSION['admin_id']])->fetch();
+    $a = q('SELECT id, name, email, role, max_devices, plan, sub_status, sub_until, asaas_customer_id, asaas_sub_id FROM users WHERE id = ? AND active = 1', [$_SESSION['admin_id']])->fetch();
     if (!$a) {
         session_destroy();
         header('Location: login.php');
@@ -102,6 +102,30 @@ function require_login(): array {
 
 function is_admin(array $u): bool {
     return ($u['role'] ?? '') === 'admin';
+}
+
+/** Planos disponíveis (preço mensal e nº de aparelhos). Editável aqui. */
+function plans(): array {
+    return [
+        'individual' => ['nome' => 'Individual', 'preco' => 9.90, 'aparelhos' => 1,
+            'desc' => '1 criança, todos os recursos'],
+        'familia' => ['nome' => 'Família', 'preco' => 17.90, 'aparelhos' => 5,
+            'desc' => 'Até 5 crianças, todos os recursos'],
+    ];
+}
+
+/** Assinatura ativa? (admin tem acesso total; conta com sub_status active e dentro da validade) */
+function is_premium(array $u): bool {
+    if (($u['role'] ?? '') === 'admin') return true;
+    if (($u['sub_status'] ?? 'none') !== 'active') return false;
+    $until = $u['sub_until'] ?? null;
+    return $until === null || $until >= date('Y-m-d');
+}
+
+/** Recarrega o usuário do banco (para pegar status de assinatura atualizado). */
+function fresh_user(int $id): ?array {
+    $u = q('SELECT * FROM users WHERE id = ?', [$id])->fetch();
+    return $u ?: null;
 }
 
 function require_admin(array $u): void {

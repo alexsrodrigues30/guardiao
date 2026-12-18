@@ -37,6 +37,7 @@ $devices = q("SELECT d.*,
 
 layout_top('Meus aparelhos', $me);
 ?>
+<a class="card device" href="enroll.php"><div class="row"><span class="grow"><b>⚡ Matrícula rápida por QR</b><br><small class="muted">Vira Device Owner em 6 toques, sem cabo nem PC</small></span><span class="muted">›</span></div></a>
 <?php if (!$devices): ?>
   <div class="card empty">
     <p>Nenhum aparelho cadastrado ainda.</p>

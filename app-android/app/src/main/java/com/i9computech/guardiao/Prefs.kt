@@ -96,6 +96,9 @@ class Prefs(ctx: Context) {
     var safeSearch: Boolean
         get() = sp.getBoolean("safe_search", false)
         set(v) = sp.edit().putBoolean("safe_search", v).apply()
+    var netBlocked: Boolean
+        get() = sp.getBoolean("net_blocked", false)
+        set(v) = sp.edit().putBoolean("net_blocked", v).apply()
     var safeDns: String
         get() = sp.getString("safe_dns", "") ?: ""
         set(v) = sp.edit().putString("safe_dns", v).apply()

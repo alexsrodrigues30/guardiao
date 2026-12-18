@@ -48,8 +48,22 @@ $users = q("SELECT u.*, (SELECT COUNT(*) FROM devices d WHERE d.user_id = u.id) 
   (SELECT MAX(d.last_seen) FROM devices d WHERE d.user_id = u.id) seen
   FROM users u ORDER BY u.role = 'admin' DESC, u.name")->fetchAll();
 
+$plans = plans();
+$active = q("SELECT plan, COUNT(*) c FROM users WHERE sub_status='active' AND role<>'admin' GROUP BY plan")->fetchAll();
+$mrr = 0; $actCount = 0;
+foreach ($active as $r) { $actCount += (int)$r['c']; $mrr += (int)$r['c'] * ($plans[$r['plan']]['preco'] ?? 0); }
+$pend = (int)q("SELECT COUNT(*) c FROM users WHERE sub_status='pending'")->fetch()['c'];
+
 layout_top('Contas de pais', $me);
 ?>
+<div class="card">
+  <b>💰 Assinaturas</b>
+  <div class="stats" style="margin-top:8px">
+    <div><small>Ativas</small><b><?= $actCount ?></b></div>
+    <div><small>Receita/mês</small><b>R$ <?= number_format($mrr, 2, ',', '.') ?></b></div>
+    <div><small>Pendentes</small><b><?= $pend ?></b></div>
+  </div>
+</div>
 <p class="muted">Cada pai entra com o próprio e-mail e só vê os aparelhos dele. Você, como administrador, também só vê os seus.</p>
 
 <?php foreach ($users as $u): $self = (int)$u['id'] === (int)$me['id']; ?>

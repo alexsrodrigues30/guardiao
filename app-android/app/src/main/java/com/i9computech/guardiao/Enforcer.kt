@@ -170,10 +170,11 @@ object Enforcer {
             } catch (_: Exception) {
             }
         }
-        // VPN local de filtro por domínio: DESATIVADA (quebrava todo o DNS).
-        // O bloqueio de sites passa a ser feito por DNS filtrante (travado pelo Device Owner),
-        // que é confiável e vale para todos os apps. Garante que qualquer VPN antiga seja desligada.
-        try { GuardVpn.stop(ctx) } catch (_: Exception) {}
+        // Trava de internet (corta o acesso da criança). Confiável: só bloqueia, não filtra.
+        try {
+            if (p.netBlocked && !p.parentActive) NetBlock.start(ctx) else NetBlock.stop(ctx)
+        } catch (_: Exception) {
+        }
     }
 
     private fun applyOwner(ctx: Context, p: Prefs, pkgs: List<String>, st: State) {
@@ -240,7 +241,7 @@ object Enforcer {
             dpm.clearPackagePersistentPreferredActivities(adm, ctx.packageName)
             dpm.setUninstallBlocked(adm, ctx.packageName, false)
             if (Build.VERSION.SDK_INT >= 29) try { dpm.setGlobalPrivateDnsModeOpportunistic(adm) } catch (_: Exception) {}
-            GuardVpn.stop(ctx)
+            NetBlock.stop(ctx)
             @Suppress("DEPRECATION")
             dpm.clearDeviceOwnerApp(ctx.packageName)
             baseDone = false

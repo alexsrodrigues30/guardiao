@@ -33,6 +33,12 @@ $prefs = q('SELECT email_alerts, weekly_report FROM users WHERE id = ?', [$me['i
 
 layout_top('Minha conta', $me);
 ?>
+<a class="card device" href="assinatura.php">
+  <div class="row">
+    <span class="grow"><b>💳 Assinatura</b><br><small class="muted"><?= is_premium($me) ? 'Plano ativo' : 'Plano gratuito — toque para ver os planos' ?></small></span>
+    <span class="muted">›</span>
+  </div>
+</a>
 <div class="card">
   <div class="row"><span class="grow muted">E-mail</span><b><?= h($me['email']) ?></b></div>
   <div class="row"><span class="grow muted">Aparelhos</span><b><?= $devs ?> de <?= (int)$me['max_devices'] ?></b></div>

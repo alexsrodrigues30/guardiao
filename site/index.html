@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardião Kids — Controle parental feito no Brasil</title>
+<meta name="description" content="Saiba onde seu filho está e o que ele acessa. Bloqueie apps, defina horários e proteja seu filho por menos de R$10 por mês.">
+<!-- EDITE AQUI: endereço do seu painel (onde ficam login.php e register.php) -->
+<style>
+:root{--pr:#4f46e5;--pr2:#eef0ff;--ink:#1d2033;--mut:#6b7090;--bg:#fff;--soft:#f4f5fb}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.6;background:var(--bg)}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+a{color:inherit;text-decoration:none}
+.btn{display:inline-block;background:var(--pr);color:#fff;font-weight:700;padding:14px 26px;border-radius:12px;border:0;cursor:pointer;font-size:16px}
+.btn.lg{padding:16px 34px;font-size:18px}
+.btn.ghost{background:#fff;color:var(--pr);border:2px solid var(--pr)}
+.btn:hover{filter:brightness(1.07)}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid #eee;z-index:10}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--pr)}
+header nav{margin-left:auto;display:flex;gap:10px;align-items:center}
+header nav a.link{color:var(--mut);font-weight:600;padding:8px 12px}
+.hero{background:linear-gradient(140deg,#4338CA,#1E1B4B);color:#fff;padding:70px 0 90px}
+.hero h1{font-size:44px;line-height:1.15;letter-spacing:-.5px;max-width:720px}
+.hero p.sub{font-size:20px;opacity:.9;margin:18px 0 28px;max-width:620px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero .price-tag{margin-top:20px;font-size:15px;opacity:.85}
+.badges{display:flex;gap:18px;flex-wrap:wrap;margin-top:34px;opacity:.9;font-size:14px}
+.section{padding:64px 0}
+.section h2{font-size:32px;text-align:center;letter-spacing:-.4px}
+.section .lead{text-align:center;color:var(--mut);max-width:620px;margin:12px auto 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:40px}
+.feat{background:var(--soft);border-radius:16px;padding:22px}
+.feat .ic{font-size:30px}
+.feat h3{margin:10px 0 6px;font-size:18px}
+.feat p{color:var(--mut);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:40px}
+.step{text-align:center;padding:10px}
+.step .n{width:46px;height:46px;border-radius:50%;background:var(--pr);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px}
+.pricing{background:var(--soft)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:40px;align-items:stretch}
+.plan{background:#fff;border:2px solid #e4e6f0;border-radius:18px;padding:26px;display:flex;flex-direction:column}
+.plan.best{border-color:var(--pr);box-shadow:0 12px 30px rgba(79,70,229,.14);position:relative}
+.plan.best .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--pr);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px}
+.plan h3{font-size:20px}
+.plan .val{font-size:38px;font-weight:800;margin:10px 0}
+.plan .val small{font-size:15px;color:var(--mut);font-weight:500}
+.plan ul{list-style:none;margin:16px 0;flex:1}
+.plan li{padding:7px 0;color:var(--ink);font-size:15px;border-bottom:1px solid #f0f0f5}
+.plan li::before{content:"✓ ";color:#16a34a;font-weight:800}
+.plan li.no{color:#aaa}.plan li.no::before{content:"— ";color:#ccc}
+.faq{max-width:760px;margin:40px auto 0}
+.faq details{background:var(--soft);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--mut);margin-top:10px}
+.final{background:linear-gradient(140deg,#4338CA,#1E1B4B);color:#fff;text-align:center;padding:70px 0}
+.final h2{font-size:34px}.final p{opacity:.9;margin:14px 0 26px}
+footer{padding:30px 0;text-align:center;color:var(--mut);font-size:14px}
+@media(max-width:600px){.hero h1{font-size:33px}.hero p.sub{font-size:17px}.section h2{font-size:26px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">🛡️ Guardião<span>Kids</span></div>
+  <nav>
+    <a class="link" href="#recursos">Recursos</a>
+    <a class="link" href="#precos">Preços</a>
+    <a class="btn" href="PAINEL/login.php">Entrar</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Saiba onde seu filho está e o que ele acessa.</h1>
+  <p class="sub">Bloqueie apps, defina horários de uso, filtre sites e acompanhe a localização — tudo no seu celular, em português.</p>
+  <div class="cta">
+    <a class="btn lg" href="PAINEL/register.php">Começar agora</a>
+    <a class="btn lg ghost" style="background:transparent;color:#fff;border-color:#fff" href="#precos">Ver planos</a>
+  </div>
+  <div class="price-tag">A partir de <b>R$ 9,90/mês</b> · Pix, boleto ou cartão · cancele quando quiser</div>
+  <div class="badges"><span>🇧🇷 Feito no Brasil</span><span>🔒 Seus dados protegidos (LGPD)</span><span>💬 Suporte em português</span></div>
+</div></section>
+
+<section class="section" id="recursos"><div class="wrap">
+  <h2>Proteção completa num app só</h2>
+  <p class="lead">Do controle de telinha ao "cadê meu filho agora" — o Guardião faz o trabalho pesado pra você.</p>
+  <div class="grid">
+    <div class="feat"><div class="ic">📵</div><h3>Bloqueio de apps</h3><p>Libere só o que a criança pode usar. O resto fica escondido.</p></div>
+    <div class="feat"><div class="ic">⏰</div><h3>Tempo e horários</h3><p>Limite por app e por dia, com hora de dormir e de estudar.</p></div>
+    <div class="feat"><div class="ic">📍</div><h3>Localização em tempo real</h3><p>Veja onde o aparelho está e receba aviso quando chega ou sai da escola.</p></div>
+    <div class="feat"><div class="ic">🌐</div><h3>Filtro de sites</h3><p>Barra conteúdo adulto automaticamente, em qualquer rede.</p></div>
+    <div class="feat"><div class="ic">🚫</div><h3>Travar a internet</h3><p>Corte o acesso com um toque na hora da refeição ou do castigo.</p></div>
+    <div class="feat"><div class="ic">🆘</div><h3>Botão de SOS</h3><p>A criança pede ajuda e você recebe na hora, com a localização.</p></div>
+    <div class="feat"><div class="ic">📞</div><h3>Contatos seguros</h3><p>Lista de quem ela pode ligar, com um toque — mesmo com o telefone bloqueado.</p></div>
+    <div class="feat"><div class="ic">📊</div><h3>Relatório semanal</h3><p>Resumo do uso e dos vídeos assistidos no seu e-mail.</p></div>
+  </div>
+</div></section>
+
+<section class="section" style="background:var(--soft)"><div class="wrap">
+  <h2>Comece em 3 passos</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Crie sua conta</h3><p>Grátis, em 1 minuto, direto pelo celular.</p></div>
+    <div class="step"><div class="n">2</div><h3>Instale no aparelho do filho</h3><p>Leia um QR e pronto — sem cabo, sem complicação.</p></div>
+    <div class="step"><div class="n">3</div><h3>Controle de onde estiver</h3><p>Apps, tempo, localização e alertas na palma da sua mão.</p></div>
+  </div>
+</div></section>
+
+<section class="section pricing" id="precos"><div class="wrap">
+  <h2>Planos que cabem no bolso</h2>
+  <p class="lead">Preço de verdade pra família brasileira. Sem pegadinha.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>Gratuito</h3>
+      <div class="val">R$ 0</div>
+      <ul>
+        <li>Bloqueio de apps</li>
+        <li>Limites de tempo e horários</li>
+        <li>Bloqueio de instalação</li>
+        <li>Filtro de conteúdo adulto</li>
+        <li class="no">Localização e mapa</li>
+        <li class="no">Alertas e ações remotas</li>
+      </ul>
+      <a class="btn ghost" href="PAINEL/register.php">Começar grátis</a>
+    </div>
+    <div class="plan best">
+      <span class="tag">MAIS ESCOLHIDO</span>
+      <h3>Individual</h3>
+      <div class="val">R$ 9,90 <small>/mês</small></div>
+      <ul>
+        <li>Tudo do gratuito</li>
+        <li><b>Localização e trajeto</b></li>
+        <li><b>Zonas e alertas (chegou/saiu)</b></li>
+        <li><b>Ações remotas (travar, localizar…)</b></li>
+        <li>Botão de SOS e relatório semanal</li>
+        <li>1 criança</li>
+      </ul>
+      <a class="btn" href="PAINEL/register.php">Assinar</a>
+    </div>
+    <div class="plan">
+      <h3>Família</h3>
+      <div class="val">R$ 17,90 <small>/mês</small></div>
+      <ul>
+        <li>Tudo do Individual</li>
+        <li><b>Até 5 crianças</b></li>
+        <li>Instalar apps à distância</li>
+        <li>Vídeos assistidos</li>
+        <li>Prioridade no suporte</li>
+      </ul>
+      <a class="btn ghost" href="PAINEL/register.php">Assinar</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="section" id="faq"><div class="wrap">
+  <h2>Perguntas frequentes</h2>
+  <div class="faq">
+    <details><summary>Funciona em iPhone?</summary><p>No momento o Guardião é para aparelhos Android (celulares e tablets). O iPhone não permite esse tipo de controle.</p></details>
+    <details><summary>A criança consegue desinstalar?</summary><p>Na instalação completa (Device Owner), não — ela não desinstala, não troca a tela inicial e não mexe nas configurações sem o seu PIN.</p></details>
+    <details><summary>Como funciona o pagamento?</summary><p>Pix, boleto ou cartão, pelo Asaas. A cobrança é mensal e você cancela quando quiser.</p></details>
+    <details><summary>Preciso ficar com o aparelho na mão?</summary><p>Não. Depois de instalado, você controla tudo pelo seu próprio celular, de qualquer lugar.</p></details>
+    <details><summary>É seguro e respeita a privacidade?</summary><p>Sim. O Guardião é transparente — não tem câmera escondida nem espelhamento de tela. Ele é feito para controle parental do seu próprio filho, seguindo a LGPD.</p></details>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>Menos preocupação, mais segurança.</h2>
+  <p>Proteja seu filho hoje — pelo preço de um lanche por mês.</p>
+  <a class="btn lg" style="background:#fff;color:var(--pr)" href="PAINEL/register.php">Criar minha conta</a>
+</div></section>
+
+<footer>
+  <div class="wrap">🛡️ Guardião Kids · Feito no Brasil · <a href="PAINEL/login.php" style="color:var(--pr);font-weight:600">Entrar no painel</a></div>
+</footer>
+</body>
+</html>

@@ -158,3 +158,12 @@ painel-web/        PHP + MySQL
   storage/apks/    arquivos APK (protegido; só o app baixa com token)
 app-android/       app Kotlin (Android 8+), compila no GitHub Actions
 ```
+
+---
+
+## Novidades (assinatura, QR, trava de internet, vendas)
+
+- **Trava de internet:** no painel (Ajustes do aparelho) → "Bloquear internet" corta o acesso da criança (apps e navegador), de forma confiável. Precisa autorizar a VPN uma vez no modo responsável (ou é automático no Device Owner).
+- **Matrícula por QR (`enroll.php`):** vira Device Owner em 6 toques, sem cabo/adb. Suba o `Guardiao.apk` para a pasta `painel-web/app/` (ou qualquer URL pública) e gere o QR. Em `config.php`, preencha `base_url`.
+- **Assinatura (Asaas):** em `config.php`, ligue `asaas_enabled`, cole `asaas_key` e defina `asaas_env`. Configure o webhook do Asaas para `.../guardiao/api/asaas-webhook.php`. Planos editáveis em `inc/bootstrap.php` (função `plans()`). Recursos de nuvem (localização, mapa, ações, APK, vídeos) ficam liberados só com assinatura ativa; bloqueios locais continuam grátis.
+- **Página de vendas:** `site/index.html` — landing pronta. Troque o placeholder `PAINEL/` pelos links do seu painel (ex.: `https://seusite.com.br/guardiao/`).

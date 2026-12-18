@@ -25,6 +25,14 @@ function run_migrations(): array {
                     ADD weekly_report TINYINT(1) NOT NULL DEFAULT 1");
         $log[] = 'Preferências de e-mail criadas';
     }
+    if ($has('users') && !$col('users', 'plan')) {
+        $pdo->exec("ALTER TABLE users ADD plan VARCHAR(20) NOT NULL DEFAULT 'free',
+                    ADD sub_status VARCHAR(20) NOT NULL DEFAULT 'none', ADD sub_until DATE NULL,
+                    ADD asaas_customer_id VARCHAR(40) NULL, ADD asaas_sub_id VARCHAR(40) NULL");
+        // administradores já existentes ganham acesso total
+        $pdo->exec("UPDATE users SET plan='admin', sub_status='active' WHERE role='admin'");
+        $log[] = 'Campos de assinatura criados';
+    }
     if ($has('devices') && !$col('devices', 'user_id')) {
         $pdo->exec('ALTER TABLE devices ADD user_id INT NULL AFTER id');
         $pdo->exec('UPDATE devices SET user_id = (SELECT MIN(id) FROM users)');
@@ -38,6 +46,7 @@ function run_migrations(): array {
             'daily_limit_min' => 'INT NOT NULL DEFAULT 0',
             'filter_on' => 'TINYINT(1) NOT NULL DEFAULT 0',
             'safe_search' => 'TINYINT(1) NOT NULL DEFAULT 0',
+            'net_blocked' => 'TINYINT(1) NOT NULL DEFAULT 0',
             'safe_dns' => 'VARCHAR(190) NULL',
             'location_interval' => 'INT NOT NULL DEFAULT 15',
             'lat' => 'DOUBLE NULL',

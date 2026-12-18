@@ -5,6 +5,9 @@ require __DIR__ . '/policy.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['ok' => false, 'error' => 'POST apenas'], 405);
 $dev = device_from_token();
 $id = (int)$dev['id'];
+// Recursos de nuvem (localização, comandos, vídeos, alertas) exigem assinatura ativa do dono.
+$owner = q('SELECT role, sub_status, sub_until FROM users WHERE id = ?', [(int)$dev['user_id']])->fetch() ?: [];
+$cloud = is_premium($owner);
 $in = json_in();
 $pdo = db();
 $pdo->beginTransaction();
@@ -73,7 +76,7 @@ if ($wifi !== '' && mb_strlen($wifi) <= 64 && $wifi !== '<unknown ssid>') {
 
 /* ---- Localização ---- */
 $loc = $in['location'] ?? null;
-if (is_array($loc) && isset($loc['lat'], $loc['lng'])) {
+if ($cloud && is_array($loc) && isset($loc['lat'], $loc['lng'])) {
     $lat = (float)$loc['lat']; $lng = (float)$loc['lng'];
     if ($lat >= -90 && $lat <= 90 && $lng >= -180 && $lng <= 180 && !($lat == 0.0 && $lng == 0.0)) {
         $acc = isset($loc['acc']) ? max(0, min(100000, (int)$loc['acc'])) : null;
@@ -88,7 +91,7 @@ if (is_array($loc) && isset($loc['lat'], $loc['lng'])) {
 
 /* ---- Eventos: chegada/saída de zonas e SOS ---- */
 $alertEmails = [];
-foreach (($in['events'] ?? []) as $ev) {
+foreach (($cloud ? ($in['events'] ?? []) : []) as $ev) {
     $type = $ev['type'] ?? '';
     if (!in_array($type, ['enter', 'exit', 'sos', 'battery_low', 'tamper'], true)) continue;
     $lid = $s($ev['id'] ?? '', 40);
@@ -132,7 +135,7 @@ foreach (($in['usage'] ?? []) as $u) {
 /* ---- Vídeos / mídia ---- */
 $mi = $pdo->prepare('INSERT INTO media_log (device_id, package, title, channel, seen_at, seconds) VALUES (?,?,?,?,?,?)
     ON DUPLICATE KEY UPDATE seconds = GREATEST(seconds, VALUES(seconds))');
-foreach (($in['media'] ?? []) as $m) {
+foreach (($cloud ? ($in['media'] ?? []) : []) as $m) {
     if (!$isPkg($m['p'] ?? null) || trim((string)($m['t'] ?? '')) === '') continue;
     $ts = (int)($m['ts'] ?? 0);
     if ($ts > 20000000000) $ts = intdiv($ts, 1000); // milissegundos
@@ -165,5 +168,5 @@ $reqStatus = [];
 foreach (q("SELECT local_id, status FROM app_requests WHERE device_id = ? AND created_at >= ?", [$id, date('Y-m-d H:i:s', time() - 3 * 86400)]) as $r) {
     $reqStatus[$r['local_id']] = $r['status'];
 }
-$commands = pending_commands($id);
+$commands = $cloud ? pending_commands($id) : [];
 json_out(['ok' => true, 'requests' => (object)$reqStatus, 'commands' => $commands] + build_policy($dev));

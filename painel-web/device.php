@@ -66,6 +66,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             bump_policy($id);
             flash(!empty($_POST['locked']) ? 'Aparelho será bloqueado em instantes.' : 'Aparelho desbloqueado.');
             break;
+        case 'netblock':
+            q('UPDATE devices SET net_blocked = ? WHERE id = ?', [!empty($_POST['net']) ? 1 : 0, $id]);
+            bump_policy($id);
+            flash(!empty($_POST['net']) ? 'Internet bloqueada no aparelho.' : 'Internet liberada.');
+            break;
         case 'install_window':
             $m = max(0, min(120, (int)($_POST['minutes'] ?? 0)));
             q('UPDATE devices SET install_until = ? WHERE id = ?', [$m ? time() + $m * 60 : 0, $id]);
@@ -261,7 +266,17 @@ $on = is_online($dev['last_seen']);
   <?php endforeach; ?>
 </nav>
 
-<?php if ($tab === 'resumo'):
+<?php
+$premiumTabs = ['mapa', 'acoes', 'videos'];
+if (in_array($tab, $premiumTabs, true) && !is_premium($me)):
+?>
+  <div class="card" style="text-align:center">
+    <div style="font-size:40px">🔒</div>
+    <p><b>Recurso da assinatura</b></p>
+    <p class="muted">Localização, mapa, ações remotas e os vídeos assistidos fazem parte do plano pago. No gratuito você controla apps, tempo e horários.</p>
+    <a class="btn block" href="assinatura.php">Ver planos (a partir de R$ 9,90)</a>
+  </div>
+<?php elseif ($tab === 'resumo'):
     $day = $_GET['day'] ?? $today;
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) $day = $today;
     $rows = q('SELECT package, seconds FROM usage_daily WHERE device_id = ? AND day = ? AND seconds >= 30 ORDER BY seconds DESC', [$id, $day])->fetchAll();
@@ -670,6 +685,11 @@ $on = is_online($dev['last_seen']);
       <?= csrf_field() ?><input type="hidden" name="action" value="lock">
       <span class="grow"><b>Bloquear aparelho agora</b><br><small class="muted">Fecha tudo e mostra a tela de bloqueio</small></span>
       <label class="switch"><input type="checkbox" name="locked" value="1" data-autosubmit <?= $dev['locked'] ? 'checked' : '' ?>><span></span></label>
+    </form>
+    <form method="post" class="row" style="margin-top:12px">
+      <?= csrf_field() ?><input type="hidden" name="action" value="netblock">
+      <span class="grow"><b>Bloquear internet</b><br><small class="muted">Corta o acesso à internet da criança (apps e navegador)</small></span>
+      <label class="switch"><input type="checkbox" name="net" value="1" data-autosubmit <?= $dev['net_blocked'] ? 'checked' : '' ?>><span></span></label>
     </form>
   </div>
 

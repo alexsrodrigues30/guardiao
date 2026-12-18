@@ -11,7 +11,7 @@ import java.net.URL
 
 /** Comunicação com o painel web (PHP). */
 object Sync {
-    const val APP_VERSION = "2.7"
+    const val APP_VERSION = "2.8"
 
     @Volatile var running = false
 
@@ -170,6 +170,7 @@ object Sync {
         p.locationInterval = j.optInt("location_interval", 15)
         p.filterOn = j.optBoolean("filter_on")
         p.safeSearch = j.optBoolean("safe_search")
+        p.netBlocked = j.optBoolean("net_blocked")
         p.safeDns = j.optString("safe_dns")
         j.optJSONArray("geofences")?.let { p.saveGeofences(it) }
         j.optJSONArray("contacts")?.let { p.saveContacts(it) }

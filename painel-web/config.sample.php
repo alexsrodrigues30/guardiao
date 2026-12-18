@@ -19,4 +19,10 @@ return [
     'cron_key' => 'troque-esta-chave',
     // Minutos sem sincronizar para considerar o aparelho "silenciou" (offline)
     'offline_minutes' => 180,
+    // Asaas (cobrança de assinatura). Pegue a API Key no painel do Asaas.
+    'asaas_enabled' => false,
+    'asaas_key' => 'COLE_SUA_API_KEY_DO_ASAAS',
+    'asaas_env' => 'sandbox', // 'sandbox' para testes, 'production' quando for pra valer
+    // Endereço público do painel (usado nos links de retorno e no QR de matrícula)
+    'base_url' => 'https://seusite.com.br/guardiao/',
 ];
