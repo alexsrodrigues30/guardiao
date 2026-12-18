@@ -115,10 +115,12 @@ class MainActivity : Activity() {
             setBackgroundColor(0xF01E1B4B.toInt())
             isClickable = true
             visibility = View.GONE
-            addView(TextView(this@MainActivity).apply { text = "🔒"; textSize = 64f; gravity = Gravity.CENTER })
+            addView(TextView(this@MainActivity).apply { id = 0x7f00; text = "🔒"; textSize = 64f; gravity = Gravity.CENTER })
             addView(TextView(this@MainActivity).apply {
+                id = 0x7f01
                 text = "Aparelho bloqueado\npelo responsável"; textSize = 22f
                 setTextColor(Color.WHITE); gravity = Gravity.CENTER
+                setPadding(dp(24), dp(16), dp(24), 0)
             })
             addView(pill("Responsável") { openParent() }, LinearLayout.LayoutParams(dp(200), -2).apply { topMargin = dp(32) })
         }
@@ -181,11 +183,23 @@ class MainActivity : Activity() {
             val bannerTxt = when {
                 p.parentActive -> "Modo responsável ativo — todos os apps liberados"
                 p.installOpen -> "Play Store liberada até " + SimpleDateFormat("HH:mm", Locale.US).format(Date(p.installUntil * 1000))
+                !p.locked && p.activeBlockEnd() == null && list.isEmpty() -> "Nenhum app liberado ainda. Toque em 🔒 Responsável e ligue os apps."
+                else -> null
+            }
+            // Motivo do bloqueio da tela inteira: responsável, horário, ou nada
+            val blockEnd = if (p.parentActive) null else p.activeBlockEnd()
+            val lockInfo: Pair<String, String>? = when {
+                p.locked && !p.parentActive -> "🔒" to "Aparelho bloqueado\npelo responsável"
+                blockEnd != null -> "😴" to "Hora de descanso\nLiberado às %02d:%02d".format(blockEnd / 60, blockEnd % 60)
                 else -> null
             }
             ui.post {
                 items.clear(); items.addAll(list); adapter.notifyDataSetChanged()
-                lockView.visibility = if (p.locked && !p.parentActive) View.VISIBLE else View.GONE
+                lockView.visibility = if (lockInfo != null) View.VISIBLE else View.GONE
+                if (lockInfo != null) {
+                    (lockView.findViewById<TextView>(0x7f00)).text = lockInfo.first
+                    (lockView.findViewById<TextView>(0x7f01)).text = lockInfo.second
+                }
                 banner.text = bannerTxt ?: ""
                 banner.visibility = if (bannerTxt != null) View.VISIBLE else View.GONE
                 nameView.text = p.deviceName

@@ -162,6 +162,25 @@ class Prefs(ctx: Context) {
         return false
     }
 
+    /** Se houver uma janela de bloqueio ativa agora, devolve o minuto do dia em que ela termina (0..1439); senão null. */
+    fun activeBlockEnd(): Int? {
+        val cal = java.util.Calendar.getInstance()
+        val dow = (cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
+        val minsPrev = ((dow + 6) % 7)
+        val nowMin = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        for (s in schedules()) {
+            val (mask, start, end) = Triple(s[0], s[1], s[2])
+            if (start == end) continue
+            if (start < end) {
+                if ((mask and (1 shl dow)) != 0 && nowMin in start until end) return end
+            } else {
+                if ((mask and (1 shl dow)) != 0 && nowMin >= start) return end
+                if ((mask and (1 shl minsPrev)) != 0 && nowMin < end) return end
+            }
+        }
+        return null
+    }
+
     fun rules(): MutableMap<String, AppRule> {
         val out = mutableMapOf<String, AppRule>()
         val o = JSONObject(sp.getString("rules", "{}") ?: "{}")
