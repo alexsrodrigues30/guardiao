@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -35,6 +36,7 @@ class MainActivity : Activity() {
     private lateinit var grid: GridView
     private lateinit var adapter: AppsAdapter
     private lateinit var content: LinearLayout
+    private lateinit var root: FrameLayout
     private lateinit var lockView: LinearLayout
     private lateinit var banner: TextView
     private lateinit var nameView: TextView
@@ -50,20 +52,39 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = 0xFF1E1B4B.toInt()
+        window.navigationBarColor = Color.TRANSPARENT
+        // Desenha atrás da barra de status e do entalhe (notch); o conteúdo recebe a margem certa.
+        if (Build.VERSION.SDK_INT >= 28) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         buildUi()
         GuardService.start(this)
     }
 
     private fun buildUi() {
-        val root = FrameLayout(this)
-        root.background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF4338CA.toInt(), 0xFF1E1B4B.toInt())
-        )
+        root = FrameLayout(this)
+        root.background = Themes.background(Prefs(this).theme)
 
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(36), dp(12), dp(12))
+            // Ajusta topo/base conforme a barra de status, o entalhe (notch) e a barra de navegação.
+            setOnApplyWindowInsetsListener { v, insets ->
+                val top: Int; val bottom: Int
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val bars = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                    top = bars.top; bottom = bars.bottom
+                } else {
+                    @Suppress("DEPRECATION")
+                    run { top = insets.systemWindowInsetTop; bottom = insets.systemWindowInsetBottom }
+                }
+                v.setPadding(dp(12), top + dp(8), dp(12), bottom + dp(10))
+                insets
+            }
         }
         val clock = TextClock(this).apply {
             format24Hour = "HH:mm"; format12Hour = "HH:mm"
@@ -144,6 +165,8 @@ class MainActivity : Activity() {
             startActivity(Intent(this, ParentActivity::class.java).putExtra("setup", true))
             return
         }
+        appCache = null                       // recarrega a lista de apps ao voltar (pode ter mudado)
+        root.background = Themes.background(p.theme) // aplica o tema escolhido
         ui.removeCallbacks(ticker)
         ui.post(ticker)
     }
@@ -159,14 +182,24 @@ class MainActivity : Activity() {
         // Launcher: o botão voltar não faz nada.
     }
 
+    @Volatile private var appCache: List<AppInfo>? = null
+
+    /** Lista de apps com ícones, carregada só uma vez e reaproveitada (evita recarregar ícones a cada atualização). */
+    private fun apps(): List<AppInfo> {
+        var c = appCache
+        if (c == null) { c = Apps.launchable(this); appCache = c }
+        return c
+    }
+
     private fun refresh() {
         bg.execute {
             val p = Prefs(this)
-            val st = try { Enforcer.runCycle(this) } catch (e: Exception) { null }
+            // Usa o resultado que o serviço já calcula a cada 20s; só roda um ciclo se ainda não houver.
+            val st = Enforcer.last ?: try { Enforcer.runCycle(this) } catch (e: Exception) { null }
             val rules = p.rules()
             val prot = Enforcer.protectedPackages(this)
             val list = ArrayList<Item>()
-            for (a in Apps.launchable(this)) {
+            for (a in apps()) {
                 val r = rules[a.pkg]
                 val visible = p.parentActive || a.pkg in prot || r?.allowed == true ||
                     (a.pkg == Apps.PLAY_STORE && p.installOpen)

@@ -85,6 +85,7 @@ class ParentActivity : Activity() {
         panelCard()
         controlCard()
         appsSection()
+        appearanceCard()
         securityCard()
         exitCard()
     }
@@ -275,6 +276,35 @@ class ParentActivity : Activity() {
             }
             .setNegativeButton("Cancelar", null)
             .show()
+    }
+
+    private fun appearanceCard() {
+        val c = section("Aparência da tela inicial")
+        c.addView(Ui.text(this, "Toque num tema para aplicar no fundo da tela da criança.", 12f, Ui.MUTED))
+        val sel = p.theme
+        val holder = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        var rowView: android.widget.LinearLayout = holder
+        var count = 0
+        for (t in Themes.all) {
+            if (count % 4 == 0) {
+                rowView = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+                holder.addView(rowView, Ui.lp(this, 8))
+            }
+            val swatch = android.widget.TextView(this).apply {
+                text = if (t.id == sel) "✓" else ""
+                gravity = Gravity.CENTER
+                setTextColor(android.graphics.Color.WHITE)
+                textSize = 20f
+                background = Themes.background(t.id).apply { cornerRadius = Ui.dp(this@ParentActivity, 12).toFloat() }
+                setOnClickListener { p.theme = t.id; GuardService.applyNow(this@ParentActivity); build() }
+            }
+            val lp = android.widget.LinearLayout.LayoutParams(0, Ui.dp(this, 54), 1f)
+            lp.rightMargin = Ui.dp(this, 6)
+            rowView.addView(swatch, lp)
+            count++
+        }
+        c.addView(holder)
+        c.addView(Ui.text(this, "Tema atual: " + (Themes.all.firstOrNull { it.id == sel }?.label ?: "Padrão"), 12f, Ui.MUTED), Ui.lp(this, 8))
     }
 
     private fun securityCard() {

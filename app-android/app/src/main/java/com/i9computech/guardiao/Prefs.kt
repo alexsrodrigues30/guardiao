@@ -60,6 +60,9 @@ class Prefs(ctx: Context) {
     var biometricEnabled: Boolean
         get() = sp.getBoolean("bio", true)
         set(v) = sp.edit().putBoolean("bio", v).apply()
+    var theme: String
+        get() = sp.getString("theme", "padrao") ?: "padrao"
+        set(v) = sp.edit().putString("theme", v).apply()
 
     // ---------- Modo responsável (sessão desbloqueada) ----------
     var parentUntil: Long

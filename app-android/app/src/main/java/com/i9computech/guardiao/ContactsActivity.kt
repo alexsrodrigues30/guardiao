@@ -19,8 +19,15 @@ class ContactsActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = 0xFF1E1B4B.toInt()
         val root = ScrollView(this).apply {
-            setBackgroundColor(0xFF1E1B4B.toInt())
+            background = Themes.background(Prefs(this@ContactsActivity).theme)
             setPadding(dp(16), dp(28), dp(16), dp(16))
+            setOnApplyWindowInsetsListener { v, insets ->
+                val top = if (android.os.Build.VERSION.SDK_INT >= 30)
+                    insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()).top
+                else @Suppress("DEPRECATION") insets.systemWindowInsetTop
+                v.setPadding(dp(16), top + dp(12), dp(16), dp(16))
+                insets
+            }
         }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(col)
