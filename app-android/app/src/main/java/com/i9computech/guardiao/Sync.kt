@@ -11,7 +11,7 @@ import java.net.URL
 
 /** Comunicação com o painel web (PHP). */
 object Sync {
-    const val APP_VERSION = "2.5"
+    const val APP_VERSION = "2.6"
 
     @Volatile var running = false
 

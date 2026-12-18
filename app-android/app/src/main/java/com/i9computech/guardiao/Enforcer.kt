@@ -170,12 +170,10 @@ object Enforcer {
             } catch (_: Exception) {
             }
         }
-        // Lista de domínios específicos: VPN local que descarta as consultas DNS deles
-        val needVpn = p.filterOn && p.blockedDomains.isNotEmpty()
-        try {
-            if (needVpn && !p.parentActive) GuardVpn.start(ctx) else GuardVpn.stop(ctx)
-        } catch (_: Exception) {
-        }
+        // VPN local de filtro por domínio: DESATIVADA (quebrava todo o DNS).
+        // O bloqueio de sites passa a ser feito por DNS filtrante (travado pelo Device Owner),
+        // que é confiável e vale para todos os apps. Garante que qualquer VPN antiga seja desligada.
+        try { GuardVpn.stop(ctx) } catch (_: Exception) {}
     }
 
     private fun applyOwner(ctx: Context, p: Prefs, pkgs: List<String>, st: State) {

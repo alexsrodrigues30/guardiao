@@ -137,12 +137,6 @@ class ParentActivity : Activity() {
                 openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
             }
         }
-        if (p.filterOn && p.blockedDomains.isNotEmpty()) {
-            statusRow(c, "Filtro por lista de sites (VPN local)", !GuardVpn.needsConsent(this), "Autorizar") {
-                val prep = android.net.VpnService.prepare(this)
-                if (prep != null) startActivityForResult(prep, 42) else { GuardVpn.start(this); build() }
-            }
-        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
