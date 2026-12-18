@@ -169,8 +169,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash($n . ' app(s) ' . ($on ? 'liberado(s)' : 'bloqueado(s)') . '.');
             break;
         case 'set_filter':
+            $dns = trim($_POST['safe_dns'] ?? '');
+            if ($dns === '__custom__') $dns = trim($_POST['safe_dns_custom'] ?? '');
+            // aceita só um hostname de DNS (ex.: abc123.dns.nextdns.io)
+            if ($dns !== '' && !preg_match('/^[a-z0-9.-]{3,190}$/i', $dns)) $dns = '';
             q('UPDATE devices SET filter_on = ?, safe_dns = ? WHERE id = ?',
-                [!empty($_POST['filter_on']) ? 1 : 0, trim($_POST['safe_dns'] ?? '') ?: null, $id]);
+                [!empty($_POST['filter_on']) ? 1 : 0, $dns ?: null, $id]);
             bump_policy($id);
             flash('Filtro de sites atualizado.');
             break;
@@ -720,36 +724,28 @@ $on = is_online($dev['last_seen']);
   </div>
 
   <?php
-  $doms = q('SELECT * FROM blocked_domains WHERE device_id = ? ORDER BY domain', [$id])->fetchAll();
-  $dnsOpts = ['' => 'Nenhum (só a lista abaixo)', 'family.cloudflare-dns.com' => 'Cloudflare Família (adulto+malware)',
-    'dns.adguard-dns.com' => 'AdGuard Família', 'familyshield.opendns.com' => 'OpenDNS FamilyShield'];
+  $dnsOpts = ['' => 'Desligado', 'family.cloudflare-dns.com' => 'Cloudflare Família (adulto + malware)',
+    'family.adguard-dns.com' => 'AdGuard Família'];
+  $cur = $dev['safe_dns'] ?? '';
+  $isCustom = $cur !== '' && !isset($dnsOpts[$cur]);
   ?>
   <div class="card">
     <form method="post" class="stack">
       <?= csrf_field() ?><input type="hidden" name="action" value="set_filter">
       <div class="row">
-        <span class="grow"><b>Filtro de sites</b><br><small class="muted">Bloqueia sites adultos e os domínios da lista</small></span>
+        <span class="grow"><b>Filtro de sites (DNS seguro)</b><br><small class="muted">Bloqueia sites adultos. No Device Owner fica travado; vale em qualquer rede e em todos os apps.</small></span>
         <label class="switch"><input type="checkbox" name="filter_on" value="1" <?= $dev['filter_on'] ? 'checked' : '' ?>><span></span></label>
       </div>
-      <label>DNS seguro (bloqueio automático de sites adultos)
-        <select name="safe_dns">
-          <?php foreach ($dnsOpts as $v => $l): ?><option value="<?= h($v) ?>" <?= ($dev['safe_dns'] ?? '') === $v ? 'selected' : '' ?>><?= h($l) ?></option><?php endforeach; ?>
+      <label>Servidor DNS
+        <select name="safe_dns" onchange="document.getElementById('dnscustom').style.display=this.value=='__custom__'?'block':'none'">
+          <?php foreach ($dnsOpts as $v => $l): ?><option value="<?= h($v) ?>" <?= $cur === $v ? 'selected' : '' ?>><?= h($l) ?></option><?php endforeach; ?>
+          <option value="__custom__" <?= $isCustom ? 'selected' : '' ?>>Outro / personalizado (NextDNS, ControlD…)</option>
         </select>
       </label>
+      <input id="dnscustom" name="safe_dns_custom" placeholder="ex.: abc123.dns.nextdns.io" value="<?= $isCustom ? h($cur) : '' ?>" style="display:<?= $isCustom ? 'block' : 'none' ?>">
       <button class="btn">Salvar filtro</button>
     </form>
-    <div style="margin-top:12px">
-      <?php foreach ($doms as $d): ?>
-        <div class="cmd"><span class="grow"><?= h($d['domain']) ?></span>
-          <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="del_domain"><input type="hidden" name="dom_id" value="<?= (int)$d['id'] ?>">
-            <button class="btn sm ghost">×</button></form></div>
-      <?php endforeach; ?>
-      <form method="post" class="row" style="margin-top:8px">
-        <?= csrf_field() ?><input type="hidden" name="action" value="add_domain">
-        <input class="grow" name="domain" placeholder="bloquear ex.: tiktok.com"><button class="btn sm">Bloquear</button>
-      </form>
-    </div>
-    <small class="muted">O DNS seguro é travado pelo Device Owner e vale em qualquer rede. Em HTTPS o bloqueio é por domínio.</small>
+    <small class="muted">Para bloquear <b>sites específicos</b> (tiktok.com etc.), crie uma conta grátis no <b>NextDNS</b> ou <b>ControlD</b>, monte sua lista lá e cole aqui o endereço (hostname) deles em "Outro". Assim o bloqueio de conteúdo adulto e a sua lista sob medida funcionam juntos, sem VPN.</small>
   </div>
 
   <div class="card">
