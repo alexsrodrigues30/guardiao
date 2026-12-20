@@ -35,6 +35,7 @@
         <!-- Launcher (tela inicial da criança) -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="true"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
@@ -54,6 +55,7 @@
         <!-- Contatos que a criança pode ligar -->
         <activity
             android:name=".ContactsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar" />
@@ -82,6 +84,7 @@
         <!-- Modo responsável -->
         <activity
             android:name=".ParentActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize"

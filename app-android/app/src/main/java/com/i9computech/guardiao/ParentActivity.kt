@@ -31,7 +31,13 @@ class ParentActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Ui.PRIMARY
+        // Barra de status clara (nada de faixa azul passando no entalhe da câmera)
+        window.statusBarColor = 0xFFF4F5FB.toInt()
+        if (Build.VERSION.SDK_INT >= 23) {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility =
+                window.decorView.systemUiVisibility or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        }
         val scroll = ScrollView(this).apply { setBackgroundColor(0xFFF4F5FB.toInt()) }
         list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

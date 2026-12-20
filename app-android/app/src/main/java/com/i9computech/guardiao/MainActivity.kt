@@ -37,6 +37,19 @@ class MainActivity : Activity() {
     private lateinit var adapter: AppsAdapter
     private lateinit var content: LinearLayout
     private lateinit var root: FrameLayout
+    private lateinit var bgImage: ImageView
+
+    /** Aplica o tema: imagem embutida se houver, senão o gradiente de cor. */
+    private fun applyTheme(id: String) {
+        val res = Themes.imageRes(this, id)
+        if (res != 0) {
+            bgImage.setImageResource(res); bgImage.visibility = View.VISIBLE
+            root.setBackgroundColor(0xFF1E1B4B.toInt())
+        } else {
+            bgImage.setImageDrawable(null); bgImage.visibility = View.GONE
+            root.background = Themes.background(id)
+        }
+    }
     private lateinit var lockView: LinearLayout
     private lateinit var banner: TextView
     private lateinit var nameView: TextView
@@ -66,7 +79,9 @@ class MainActivity : Activity() {
 
     private fun buildUi() {
         root = FrameLayout(this)
-        root.background = Themes.background(Prefs(this).theme)
+        bgImage = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        root.addView(bgImage, FrameLayout.LayoutParams(-1, -1))
+        applyTheme(Prefs(this).theme)
 
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -88,10 +103,11 @@ class MainActivity : Activity() {
         }
         val clock = TextClock(this).apply {
             format24Hour = "HH:mm"; format12Hour = "HH:mm"
-            textSize = 52f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            textSize = 44f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            setShadowLayer(8f, 0f, 2f, 0x66000000)
         }
-        dateView = TextView(this).apply { textSize = 15f; setTextColor(0xCCFFFFFF.toInt()); gravity = Gravity.CENTER }
-        nameView = TextView(this).apply { textSize = 13f; setTextColor(0x99FFFFFF.toInt()); gravity = Gravity.CENTER }
+        dateView = TextView(this).apply { textSize = 14f; setTextColor(0xDDFFFFFF.toInt()); gravity = Gravity.CENTER; setShadowLayer(6f, 0f, 1f, 0x66000000) }
+        nameView = TextView(this).apply { textSize = 13f; setTextColor(0xBBFFFFFF.toInt()); gravity = Gravity.CENTER }
         banner = TextView(this).apply {
             textSize = 13f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             background = Ui.rounded(0x33FFFFFF, dp(10).toFloat())
@@ -116,18 +132,13 @@ class MainActivity : Activity() {
         }
         content.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
 
+        // Barra inferior: 4 botões redondos numa linha só (não corta o conteúdo da grade).
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        bar.addView(pill("🙋  Pedir app") { requestDialog() }, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = dp(6) })
-        bar.addView(pill("🔒  Responsável") { openParent() }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(6) })
-        content.addView(bar, LinearLayout.LayoutParams(-1, -2))
-
-        val call = pill("📞  Ligar") { startActivity(Intent(this, ContactsActivity::class.java)) }
-        call.background = Ui.rounded(0x3334D399, dp(24).toFloat())
-        content.addView(call, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-
-        val sos = pill("🆘  Preciso de ajuda") { sosDialog() }
-        sos.background = Ui.rounded(0x33F87171, dp(24).toFloat())
-        content.addView(sos, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        bar.addView(roundBtn("🙋", "Pedir", 0x33FFFFFF) { requestDialog() }, rowItem())
+        bar.addView(roundBtn("📞", "Ligar", 0x3334D399) { startActivity(Intent(this, ContactsActivity::class.java)) }, rowItem())
+        bar.addView(roundBtn("🆘", "SOS", 0x33F87171) { sosDialog() }, rowItem())
+        bar.addView(roundBtn("🔒", "Responsável", 0x33FFFFFF) { openParent() }, rowItem())
+        content.addView(bar, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         root.addView(content, FrameLayout.LayoutParams(-1, -1))
 
         lockView = LinearLayout(this).apply {
@@ -149,6 +160,24 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun rowItem() = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+    /** Botão redondo com emoji + rótulo pequeno embaixo. */
+    private fun roundBtn(emoji: String, label: String, circleColor: Int, onClick: () -> Unit): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setOnClickListener { onClick() }
+            addView(TextView(this@MainActivity).apply {
+                text = emoji; textSize = 24f; gravity = Gravity.CENTER
+                background = Ui.rounded(circleColor, dp(28).toFloat())
+            }, LinearLayout.LayoutParams(dp(54), dp(54)))
+            addView(TextView(this@MainActivity).apply {
+                text = label; textSize = 11f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+                maxLines = 1; setShadowLayer(4f, 0f, 1f, 0x88000000.toInt())
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        }
+
     private fun pill(s: String, onClick: () -> Unit) = TextView(this).apply {
         text = s; textSize = 15f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
         background = Ui.rounded(0x33FFFFFF, dp(24).toFloat())
@@ -166,7 +195,7 @@ class MainActivity : Activity() {
             return
         }
         appCache = null                       // recarrega a lista de apps ao voltar (pode ter mudado)
-        root.background = Themes.background(p.theme) // aplica o tema escolhido
+        applyTheme(p.theme)                   // aplica o tema escolhido (imagem ou cor)
         ui.removeCallbacks(ticker)
         ui.post(ticker)
     }
