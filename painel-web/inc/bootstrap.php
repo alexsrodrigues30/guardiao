@@ -18,6 +18,9 @@ function cfg(string $k, $default = null) {
     return $CFG[$k] ?? $default;
 }
 
+require_once __DIR__ . '/security.php';
+apply_security();
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {

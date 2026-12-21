@@ -5,6 +5,19 @@ DirectoryIndex index.php
   Require all denied
 </FilesMatch>
 
+# Bloqueia arquivos sensíveis (banco, chaves, versionamento)
+<FilesMatch "\.(sql|jks|keystore|log|md|ini|lock)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.git
+
+# Cabeçalhos de segurança (reforço; o PHP também os envia)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
 # Permite enviar APKs grandes (alguns servidores ignoram; ajuste no php.ini se precisar)
 php_value upload_max_filesize 320M
 php_value post_max_size 330M

@@ -25,4 +25,16 @@ return [
     'asaas_env' => 'sandbox', // 'sandbox' para testes, 'production' quando for pra valer
     // Endereço público do painel (usado nos links de retorno e no QR de matrícula)
     'base_url' => 'https://seusite.com.br/guardiao/',
+
+    // ---- Segurança ----
+    // true = redireciona tudo para HTTPS (ligue depois de ter certificado SSL ativo; o cPanel oferece grátis via Let's Encrypt)
+    'force_https' => true,
+    // Token secreto para validar o webhook do Asaas (configure o mesmo valor no painel do Asaas). Deixe vazio para não exigir.
+    'asaas_webhook_token' => '',
+
+    // ---- Dados da empresa (aparecem na Política de Privacidade e nos Termos) ----
+    'company_name'  => 'I9COMPUTECH',
+    'company_doc'   => '', // CNPJ ou CPF do responsável
+    'support_email' => 'suporte@seudominio.com.br',
+    'company_city'  => 'São José do Rio Preto - SP',
 ];

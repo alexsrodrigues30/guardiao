@@ -6,10 +6,13 @@ $err = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
+    rate_limit_or_die('register:' . client_ip(), 6, 3600); // no máx. 6 contas/hora por IP
     $name = trim($_POST['name'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $pass = (string)($_POST['pass'] ?? '');
-    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 8) {
+    if (empty($_POST['accept'])) {
+        $err = 'É preciso aceitar os Termos de Uso e a Política de Privacidade.';
+    } elseif ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 8) {
         $err = 'Preencha nome, e-mail válido e senha com pelo menos 8 caracteres.';
     } elseif (q('SELECT id FROM users WHERE email = ?', [$email])->fetch()) {
         $err = 'Já existe uma conta com esse e-mail.';
@@ -35,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <label>Seu nome<input name="name" required maxlength="100" value="<?= h($_POST['name'] ?? '') ?>"></label>
   <label>E-mail<input name="email" type="email" required value="<?= h($_POST['email'] ?? '') ?>"></label>
   <label>Senha (mín. 8)<input name="pass" type="password" minlength="8" required></label>
+  <label class="check"><input type="checkbox" name="accept" value="1" <?= !empty($_POST['accept']) ? 'checked' : '' ?>> Li e aceito os <a class="link" href="termos.php" target="_blank">Termos de Uso</a> e a <a class="link" href="privacidade.php" target="_blank">Política de Privacidade</a>.</label>
   <button class="btn">Criar conta</button>
 </form>
 <p class="center muted">Já tem conta? <a class="link" href="login.php">Entrar</a></p>

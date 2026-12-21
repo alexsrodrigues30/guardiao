@@ -63,6 +63,10 @@ class Prefs(ctx: Context) {
     var theme: String
         get() = sp.getString("theme", "padrao") ?: "padrao"
         set(v) = sp.edit().putString("theme", v).apply()
+    /** Consentimento do responsável aceito (aviso de privacidade na 1ª configuração). */
+    var consentGiven: Boolean
+        get() = sp.getBoolean("consent", false)
+        set(v) = sp.edit().putBoolean("consent", v).apply()
 
     // ---------- Modo responsável (sessão desbloqueada) ----------
     var parentUntil: Long

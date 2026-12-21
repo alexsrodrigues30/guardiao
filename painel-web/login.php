@@ -6,19 +6,18 @@ $err = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $pass = (string)($_POST['pass'] ?? '');
-    $_SESSION['tries'] = ($_SESSION['tries'] ?? 0) + 1;
-    if ($_SESSION['tries'] > 8) {
-        sleep(3);
+    // Anti-força-bruta: por IP e por e-mail
+    if (!rate_limit('login_ip:' . client_ip(), 15, 300) || !rate_limit('login_em:' . strtolower($email), 8, 600)) {
+        $err = 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
     }
-    $a = q('SELECT * FROM users WHERE email = ? AND active = 1', [$email])->fetch();
+    $a = $err ? false : q('SELECT * FROM users WHERE email = ? AND active = 1', [$email])->fetch();
     if ($a && password_verify($pass, $a['pass_hash'])) {
         session_regenerate_id(true);
         $_SESSION['admin_id'] = (int)$a['id'];
-        $_SESSION['tries'] = 0;
         header('Location: index.php');
         exit;
     }
-    $err = 'E-mail ou senha incorretos.';
+    if (!$err) $err = 'E-mail ou senha incorretos.';
 }
 ?><!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -34,5 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <label>Senha<input name="pass" type="password" autocomplete="current-password" required></label>
   <button class="btn">Entrar</button>
 </form>
+<p class="center muted"><a class="link" href="forgot.php">Esqueci minha senha</a></p>
 <?php if (cfg('allow_signup')): ?><p class="center muted">Ainda não tem conta? <a class="link" href="register.php">Criar conta</a></p><?php endif; ?>
+<p class="center muted" style="font-size:12px;margin-top:18px"><a class="link" href="privacidade.php">Privacidade</a> · <a class="link" href="termos.php">Termos</a></p>
 </div></body></html>

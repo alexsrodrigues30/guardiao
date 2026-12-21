@@ -3,6 +3,8 @@ require __DIR__ . '/../inc/bootstrap.php';
 require __DIR__ . '/policy.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['ok' => false, 'error' => 'POST apenas'], 405);
+// Anti-força-bruta no código de pareamento
+if (!rate_limit('pair:' . client_ip(), 20, 3600)) json_out(['ok' => false, 'error' => 'Muitas tentativas. Aguarde.'], 429);
 $in = json_in();
 $code = preg_replace('/\D/', '', (string)($in['code'] ?? ''));
 

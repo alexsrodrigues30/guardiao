@@ -47,13 +47,41 @@ class ParentActivity : Activity() {
         setContentView(scroll)
 
         if (!p.hasPin) {
-            Auth.createPin(this, cancelable = false) {
-                startParentSession()
-                build()
+            ensureConsent {
+                Auth.createPin(this, cancelable = false) {
+                    startParentSession()
+                    build()
+                }
             }
         } else {
             startParentSession()
         }
+    }
+
+    /** Aviso de privacidade (exigência da Play Store e da LGPD) antes de qualquer coleta. */
+    private fun ensureConsent(onOk: () -> Unit) {
+        if (p.consentGiven) { onOk(); return }
+        val msg = "O Guardião é uma ferramenta de controle parental.\n\n" +
+            "Para proteger a criança, o app coleta no aparelho: apps usados e tempo de uso, " +
+            "títulos de vídeos abertos, nível de bateria, redes Wi‑Fi conhecidas e, quando você ativar, " +
+            "a localização. Esses dados ficam visíveis apenas para a sua conta de responsável.\n\n" +
+            "Ao continuar, você declara que é o responsável legal (ou dono do aparelho) e consente " +
+            "com essa coleta, de acordo com os Termos de Uso e a Política de Privacidade."
+        val b = android.app.AlertDialog.Builder(this)
+            .setTitle("Antes de começar")
+            .setMessage(msg)
+            .setCancelable(false)
+            .setPositiveButton("Sou responsável e aceito") { _, _ -> p.consentGiven = true; onOk() }
+            .setNegativeButton("Agora não") { _, _ -> finish() }
+        val base = p.serverUrl.trim()
+        if (base.startsWith("http")) {
+            val url = base.trimEnd('/').removeSuffix("/api") + "/privacidade.php"
+            b.setNeutralButton("Ler política") { _, _ ->
+                try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (_: Exception) {}
+                finish() // reabre a configuração depois; evita seguir sem aceitar
+            }
+        }
+        b.create().show()
     }
 
     override fun onResume() {
@@ -150,6 +178,22 @@ class ParentActivity : Activity() {
                 openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
             }
         }
+        // Isenção de economia de bateria: sem isso, Xiaomi/Samsung/etc. "matam" o app e ele para de bloquear.
+        statusRow(c, "Ignorar economia de bateria", isBatteryExempt(), "Ativar") {
+            try {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    android.net.Uri.parse("package:$packageName")))
+            } catch (_: Exception) {
+                openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        }
+    }
+
+    private fun isBatteryExempt(): Boolean {
+        return try {
+            val pm = getSystemService(android.os.PowerManager::class.java)
+            pm?.isIgnoringBatteryOptimizations(packageName) ?: true
+        } catch (_: Exception) { true }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
