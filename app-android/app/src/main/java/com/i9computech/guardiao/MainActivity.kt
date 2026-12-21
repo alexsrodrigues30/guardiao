@@ -143,7 +143,7 @@ class MainActivity : Activity() {
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             this.adapter = this@MainActivity.adapter
             setOnItemClickListener { _, _, pos, _ -> onAppClick(items[pos]) }
-            setPadding(0, dp(18), 0, dp(8))
+            setPadding(0, dp(18), 0, dp(36)) // folga embaixo pra não cortar o "resta Xh" da última linha
             clipToPadding = false
         }
         content.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
