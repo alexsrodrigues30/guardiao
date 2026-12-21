@@ -17,14 +17,15 @@ object Themes {
     data class Theme(val id: String, val label: String, val colors: IntArray)
 
     val all = listOf(
-        Theme("padrao", "Padrão", intArrayOf(0xFF4338CA.toInt(), 0xFF1E1B4B.toInt())),
-        Theme("gamer", "Gamer neon", intArrayOf(0xFF0F0C29.toInt(), 0xFF302B63.toInt(), 0xFF24243E.toInt())),
-        Theme("espaco", "Espaço", intArrayOf(0xFF0B1026.toInt(), 0xFF243B55.toInt())),
-        Theme("oceano", "Oceano", intArrayOf(0xFF2193B0.toInt(), 0xFF6DD5ED.toInt())),
-        Theme("sunset", "Pôr do sol", intArrayOf(0xFFFF512F.toInt(), 0xFFDD2476.toInt())),
-        Theme("floresta", "Floresta", intArrayOf(0xFF134E5E.toInt(), 0xFF71B280.toInt())),
-        Theme("heroi", "Super-herói", intArrayOf(0xFF16222A.toInt(), 0xFF3A6073.toInt())),
-        Theme("doce", "Doce", intArrayOf(0xFFEC008C.toInt(), 0xFFFC6767.toInt())),
+        Theme("padrao", "Padrão (liso)", intArrayOf(0xFF4338CA.toInt(), 0xFF1E1B4B.toInt())),
+        Theme("espaco", "Espaço", intArrayOf(0xFF1A1446.toInt(), 0xFF3B2A7A.toInt())),
+        Theme("dinossauros", "Dinossauros", intArrayOf(0xFF2E7D32.toInt(), 0xFF8BC34A.toInt())),
+        Theme("reino", "Reino Encantado", intArrayOf(0xFFEC4899.toInt(), 0xFFA78BFA.toInt())),
+        Theme("corrida", "Corrida", intArrayOf(0xFFEF4444.toInt(), 0xFFF59E0B.toInt())),
+        Theme("mar", "Fundo do Mar", intArrayOf(0xFF0277BD.toInt(), 0xFF4FC3F7.toInt())),
+        Theme("floresta", "Floresta Mágica", intArrayOf(0xFF1B5E20.toInt(), 0xFF66BB6A.toInt())),
+        Theme("robos", "Robôs", intArrayOf(0xFF1565C0.toInt(), 0xFF26C6DA.toInt())),
+        Theme("gamer", "Gamer", intArrayOf(0xFF4A148C.toInt(), 0xFFAB47BC.toInt())),
     )
 
     /** Gradiente de cor do tema (usado como fundo quando não há imagem). */
