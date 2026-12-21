@@ -38,6 +38,7 @@ class MainActivity : Activity() {
     private lateinit var content: LinearLayout
     private lateinit var root: FrameLayout
     private lateinit var bgImage: ImageView
+    private lateinit var scrim: View
 
     /** Aplica o tema: imagem embutida se houver, senão o gradiente de cor. */
     private fun applyTheme(id: String) {
@@ -45,9 +46,11 @@ class MainActivity : Activity() {
         if (res != 0) {
             bgImage.setImageResource(res); bgImage.visibility = View.VISIBLE
             root.setBackgroundColor(0xFF1E1B4B.toInt())
+            scrim.visibility = View.VISIBLE   // escurece topo/base pra dar contraste ao texto
         } else {
             bgImage.setImageDrawable(null); bgImage.visibility = View.GONE
             root.background = Themes.background(id)
+            scrim.visibility = View.GONE
         }
     }
     private lateinit var lockView: LinearLayout
@@ -66,6 +69,13 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        // Faz o fundo (imagem) desenhar atrás da barra de status e da barra de navegação,
+        // preenchendo o topo onde fica a câmera. O conteúdo ganha a margem certa pelos insets.
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         // Desenha atrás da barra de status e do entalhe (notch); o conteúdo recebe a margem certa.
         if (Build.VERSION.SDK_INT >= 28) {
             window.attributes = window.attributes.apply {
@@ -81,6 +91,12 @@ class MainActivity : Activity() {
         root = FrameLayout(this)
         bgImage = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         root.addView(bgImage, FrameLayout.LayoutParams(-1, -1))
+        // Véu escuro em degradê: mais escuro no topo (relógio) e embaixo (botões), claro no meio (arte).
+        scrim = View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xB3000000.toInt(), 0x40000000, 0x26000000, 0x40000000, 0xC2000000.toInt()))
+        }
+        root.addView(scrim, FrameLayout.LayoutParams(-1, -1))
         applyTheme(Prefs(this).theme)
 
         content = LinearLayout(this).apply {
@@ -134,10 +150,10 @@ class MainActivity : Activity() {
 
         // Barra inferior: 4 botões redondos numa linha só (não corta o conteúdo da grade).
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        bar.addView(roundBtn("🙋", "Pedir", 0x33FFFFFF) { requestDialog() }, rowItem())
-        bar.addView(roundBtn("📞", "Ligar", 0x3334D399) { startActivity(Intent(this, ContactsActivity::class.java)) }, rowItem())
-        bar.addView(roundBtn("🆘", "SOS", 0x33F87171) { sosDialog() }, rowItem())
-        bar.addView(roundBtn("🔒", "Responsável", 0x33FFFFFF) { openParent() }, rowItem())
+        bar.addView(roundBtn("🙋", "Pedir", 0xE64F46E5.toInt()) { requestDialog() }, rowItem())
+        bar.addView(roundBtn("📞", "Ligar", 0xE616A34A.toInt()) { startActivity(Intent(this, ContactsActivity::class.java)) }, rowItem())
+        bar.addView(roundBtn("🆘", "SOS", 0xE6DC2626.toInt()) { sosDialog() }, rowItem())
+        bar.addView(roundBtn("🔒", "Responsável", 0xE6334155.toInt()) { openParent() }, rowItem())
         content.addView(bar, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         root.addView(content, FrameLayout.LayoutParams(-1, -1))
 
